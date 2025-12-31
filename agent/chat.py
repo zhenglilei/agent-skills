@@ -26,11 +26,13 @@ class SkillsChat:
 
     def display_welcome(self):
         """Show welcome message and available skills"""
-        self.console.print(Panel.fit(
-            "[bold blue]Agent Skills Chat[/bold blue]\n"
-            "AI agent with discoverable skills",
-            border_style="blue"
-        ))
+        self.console.print(
+            Panel.fit(
+                "[bold blue]Agent Skills Chat[/bold blue]\n"
+                "AI agent with discoverable skills",
+                border_style="blue",
+            )
+        )
 
         skills = self.skills_manager.list_skills()
         if skills:
@@ -55,7 +57,7 @@ class SkillsChat:
             try:
                 user_input = Prompt.ask("\n[bold green]You[/bold green]")
 
-                if user_input.lower() in ['exit', 'quit', 'q']:
+                if user_input.lower() in ["exit", "quit", "q"]:
                     self.console.print("\n[blue]Goodbye![/blue]")
                     break
 
@@ -81,14 +83,13 @@ class SkillsChat:
         # Keep processing until we get a final response (no more tool calls)
         max_iterations = 10  # Prevent infinite loops
         iteration = 0
-        
+
         while iteration < max_iterations:
             iteration += 1
-            
+
             # Call LLM
             response = self.llm_client.chat(
-                messages=self.messages,
-                tools=tools if tools else None
+                messages=self.messages, tools=tools if tools else None
             )
 
             # Handle tool calls (skill activation or code execution)
@@ -105,19 +106,18 @@ class SkillsChat:
             self.console.print("\n[bold blue]Assistant[/bold blue]")
             self.console.print(Markdown(response["content"]))
 
-            self.messages.append({
-                "role": "assistant",
-                "content": response["content"]
-            })
+            self.messages.append({"role": "assistant", "content": response["content"]})
 
     def _handle_tool_calls(self, response: Dict):
         """Activate skills or execute code when called"""
         # Add assistant message with tool calls
-        self.messages.append({
-            "role": "assistant",
-            "tool_calls": response["tool_calls"],
-            "content": response.get("content")
-        })
+        self.messages.append(
+            {
+                "role": "assistant",
+                "tool_calls": response["tool_calls"],
+                "content": response.get("content"),
+            }
+        )
 
         # Process each tool call
         for tc in response["tool_calls"]:
@@ -134,18 +134,18 @@ class SkillsChat:
                 result = self.code_executor.execute(code)
 
                 if result["success"]:
-                    tool_result = f"Code executed successfully.\n\nOutput:\n{result['output']}"
+                    tool_result = (
+                        f"Code executed successfully.\n\nOutput:\n{result['output']}"
+                    )
                     if result["error"]:
                         tool_result += f"\n\nWarnings:\n{result['error']}"
                 else:
                     tool_result = f"Code execution failed.\n\nError:\n{result['error']}\n\nPartial output:\n{result['output']}"
 
                 # Add tool result to conversation
-                self.messages.append({
-                    "role": "tool",
-                    "tool_call_id": tc["id"],
-                    "content": tool_result
-                })
+                self.messages.append(
+                    {"role": "tool", "tool_call_id": tc["id"], "content": tool_result}
+                )
 
             # Handle skill activation
             elif tool_name.startswith("activate_skill_"):
@@ -161,19 +161,19 @@ class SkillsChat:
                     tool_result = f"Error: Skill '{skill_name}' not found"
 
                 # Add tool result to conversation
-                self.messages.append({
-                    "role": "tool",
-                    "tool_call_id": tc["id"],
-                    "content": tool_result
-                })
+                self.messages.append(
+                    {"role": "tool", "tool_call_id": tc["id"], "content": tool_result}
+                )
 
             else:
                 # Unknown tool
-                self.messages.append({
-                    "role": "tool",
-                    "tool_call_id": tc["id"],
-                    "content": f"Error: Unknown tool '{tool_name}'"
-                })
+                self.messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": tc["id"],
+                        "content": f"Error: Unknown tool '{tool_name}'",
+                    }
+                )
 
 
 def main():
@@ -181,10 +181,6 @@ def main():
     from dotenv import load_dotenv
 
     load_dotenv()
-
-    if not os.getenv("OPENAI_API_KEY"):
-        print("Error: OPENAI_API_KEY not found in .env file")
-        return
 
     chat = SkillsChat()
     chat.chat_loop()
