@@ -1,17 +1,18 @@
 """Simple terminal chat with skills"""
 
-import os
 import json
-from typing import List, Dict
+from typing import Dict, List
+
+from dotenv import load_dotenv
 from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.prompt import Prompt
 from rich.table import Table
 
-from .skills_manager import SkillsManager
-from .llm_client import LLMClient
 from .code_executor import CodeExecutor
+from .llm_client import LLMClient
+from .skills_manager import SkillsManager
 
 
 class SkillsChat:
@@ -178,7 +179,6 @@ class SkillsChat:
 
 def main():
     """Run the chat interface"""
-    from dotenv import load_dotenv
 
     load_dotenv()
 

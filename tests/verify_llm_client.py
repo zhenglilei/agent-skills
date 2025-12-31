@@ -2,7 +2,7 @@ import sys
 
 sys.path.append("../agent-skills")
 
-from agent.llm_client import LLMClient
+from agent.llm_client import LLMClient  # noqa: E402
 
 
 def test_llm_client_config():

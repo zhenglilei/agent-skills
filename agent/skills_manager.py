@@ -1,15 +1,16 @@
 """Skills Manager - Discovers and loads skills from SKILL.md files"""
 
-import os
-import yaml
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
-from dataclasses import dataclass
+
+import yaml
 
 
 @dataclass
 class Skill:
     """Represents a skill with its metadata and content"""
+
     name: str
     description: str
     path: Path
@@ -20,7 +21,7 @@ class Skill:
         """Load the complete skill content"""
         if self.content is None:
             skill_file = self.path / "SKILL.md"
-            with open(skill_file, 'r', encoding='utf-8') as f:
+            with open(skill_file, "r", encoding="utf-8") as f:
                 self.content = f.read()
         return self.content
 
@@ -50,27 +51,24 @@ class SkillsManager:
 
     def _parse_skill(self, skill_file: Path, skill_dir: Path) -> Skill:
         """Parse a SKILL.md file and extract metadata"""
-        with open(skill_file, 'r', encoding='utf-8') as f:
+        with open(skill_file, "r", encoding="utf-8") as f:
             content = f.read()
 
         # Extract YAML frontmatter
         metadata = {}
-        if content.startswith('---'):
-            parts = content.split('---', 2)
+        if content.startswith("---"):
+            parts = content.split("---", 2)
             if len(parts) >= 3:
                 try:
                     metadata = yaml.safe_load(parts[1])
                 except yaml.YAMLError as e:
                     print(f"Warning: Failed to parse YAML frontmatter: {e}")
 
-        name = metadata.get('name', skill_dir.name)
-        description = metadata.get('description', 'No description available')
+        name = metadata.get("name", skill_dir.name)
+        description = metadata.get("description", "No description available")
 
         return Skill(
-            name=name,
-            description=description,
-            path=skill_dir,
-            metadata=metadata
+            name=name, description=description, path=skill_dir, metadata=metadata
         )
 
     def get_skills_prompt(self) -> str:
@@ -102,12 +100,12 @@ class SkillsManager:
                         "properties": {
                             "context": {
                                 "type": "string",
-                                "description": "The context or task details for the skill"
+                                "description": "The context or task details for the skill",
                             }
                         },
-                        "required": ["context"]
-                    }
-                }
+                        "required": ["context"],
+                    },
+                },
             }
             tools.append(tool)
         return tools

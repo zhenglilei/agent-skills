@@ -1,7 +1,7 @@
 """Simple OpenAI client for agent skills"""
 
-import os
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
+
 import litellm
 
 

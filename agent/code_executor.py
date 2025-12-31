@@ -1,14 +1,15 @@
 """Code execution tool for agent"""
 
-import sys
+import datetime
 import io
 import json
-import requests
-import time
-import datetime
 import os
+import sys
+import time
 import urllib.parse as urlparse
 from typing import Dict
+
+import requests
 
 
 class CodeExecutor:
@@ -27,12 +28,12 @@ class CodeExecutor:
                     "properties": {
                         "code": {
                             "type": "string",
-                            "description": "The Python code to execute. Common modules like json, requests, time, datetime are already available."
+                            "description": "The Python code to execute. Common modules like json, requests, time, datetime are already available.",
                         }
                     },
-                    "required": ["code"]
-                }
-            }
+                    "required": ["code"],
+                },
+            },
         }
 
     @staticmethod
@@ -71,14 +72,14 @@ class CodeExecutor:
             return {
                 "success": True,
                 "output": output,
-                "error": error if error else None
+                "error": error if error else None,
             }
 
         except Exception as e:
             return {
                 "success": False,
                 "output": sys.stdout.getvalue(),
-                "error": f"{type(e).__name__}: {str(e)}"
+                "error": f"{type(e).__name__}: {str(e)}",
             }
 
         finally:
