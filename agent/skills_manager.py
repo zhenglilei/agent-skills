@@ -45,6 +45,8 @@ class SkillsManager:
                 if skill_file.exists():
                     try:
                         skill = self._parse_skill(skill_file, item)
+                        # if skill.name == "api-tester":
+                        #     continue
                         self.skills[skill.name] = skill
                     except Exception as e:
                         print(f"Warning: Failed to load skill from {item}: {e}")
