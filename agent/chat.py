@@ -89,9 +89,12 @@ class SkillsChat:
             iteration += 1
 
             # Call LLM
+            self.console.print(f"\n[dim]→ Iter-{iteration}: Calling LLM[/dim]")
+            # self.console.print(f"\n[dim]→ Messages: {self.messages}[/dim]")
             response = self.llm_client.chat(
                 messages=self.messages, tools=tools if tools else None
             )
+            self.console.print(f"\n[dim]→ Response: {response}[/dim]")
 
             # Handle tool calls (skill activation or code execution)
             if response["tool_calls"]:
@@ -121,10 +124,14 @@ class SkillsChat:
         )
 
         # Process each tool call
-        for tc in response["tool_calls"]:
+        for idx, tc in enumerate(response["tool_calls"]):
             tool_name = tc["function"]["name"]
 
             # Handle code execution
+            self.console.print(
+                f"\n[dim]→ Step-{idx+1}: Calling tool: {tool_name}[/dim]"
+            )
+
             if tool_name == "execute_python":
                 self.console.print("\n[dim]→ Executing Python code[/dim]")
 

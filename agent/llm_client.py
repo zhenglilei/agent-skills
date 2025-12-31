@@ -3,6 +3,7 @@
 from typing import Dict, List, Optional
 
 import litellm
+from rich.console import Console
 
 
 class LLMClient:
@@ -10,6 +11,8 @@ class LLMClient:
 
     def __init__(self, model: str = "openai/llm_models/gpt-oss-20b"):
         self.model = model
+        self.console = Console()
+
         self.completion_params = {
             "api_base": "http://10.101.100.20:15003/v1",
             "api_key": "aaa",
@@ -26,6 +29,7 @@ class LLMClient:
         if tools:
             kwargs["tools"] = tools
 
+        self.console.print(f"\n[dim]→ Calling LLM with kwargs: {kwargs}[/dim]")
         response = litellm.completion(**kwargs)
         message = response.choices[0].message
 
